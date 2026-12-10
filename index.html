@@ -106,13 +106,18 @@ h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margi
 
 footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.92rem}
 
-/* planetlər */
-.pl{position:absolute;left:50%;top:50%;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);will-change:transform,opacity;box-shadow:0 0 60px var(--g)}
+/* planetlər: böyük Mars, arxasında Yer və Ay */
+.hero{position:relative}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(42vw 42vw at 72% 45%,rgba(72,42,255,.3),transparent 70%),radial-gradient(30vw 30vw at 18% 88%,rgba(92,205,255,.12),transparent 70%)}
+.hero .wrap>div:first-child{position:relative;z-index:1}
+.cluster{position:absolute;z-index:0;pointer-events:none;width:41vw;aspect-ratio:1;left:52vw;top:calc(68% - 20.5vw)}
+.pl{position:absolute;border-radius:50%;overflow:hidden;will-change:transform,opacity}
 .pl img{width:100%;height:100%;display:block;object-fit:cover}
-.pl::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 30%,transparent 38%,rgba(6,5,26,.55) 100%)}
-.pl.earth{width:48%;height:48%;z-index:2;--g:rgba(92,205,255,.4)}
-.pl.moon{width:16%;height:16%;--g:rgba(238,240,255,.25)}
-.pl.mars{width:24%;height:24%;--g:rgba(255,149,43,.4)}
+.pl.mars{inset:0;z-index:3}
+.pl.earth{width:42%;height:42%;left:-9%;top:5%;z-index:2}
+.pl.moon{width:16.5%;height:16.5%;left:8.25%;top:-4.75%;z-index:1}
+@media (max-width:1100px){.cluster{width:46vw;left:54vw;top:calc(68% - 23vw)}}
+@media (max-width:820px){.hero{padding-bottom:64vw}.cluster{width:84vw;left:auto;right:-8vw;top:auto;bottom:-24vw}}
 
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{opacity:.35;transform:scale(1.25)}}
@@ -166,9 +171,9 @@ footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:v
         </div>
         <div class="count" id="count" aria-live="polite"></div>
       </div>
-      <div class="scene" id="planetScene" role="img" aria-label="Yer, Ay və Mars planetləri bir-birinin ətrafında fırlanır. Səhifəni sürüşdürdükcə hərəkət sürətlənir.">
-        <div class="pl earth"><img src="images/earth-png-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
+      <div class="cluster" id="planets" role="img" aria-label="Böyük Mars, onun arxasında Yer və Ay planetləri. Səhifəni sürüşdürdükcə yavaşca yerlərini dəyişirlər.">
         <div class="pl moon"><img src="images/moon-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
+        <div class="pl earth"><img src="images/earth-png-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
         <div class="pl mars"><img src="images/mars-1-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
       </div>
     </div>
@@ -318,35 +323,34 @@ menu.addEventListener("click", e => { if (e.target.tagName === "A") { menu.class
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-/* Yer, Ay və Mars: birgə fırlanma, scroll ilə sürətlənir */
+/* Mars, Yer və Ay: giriş animasiyası, yavaş fırlanma və scroll parallaksı */
 (function () {
-  const box = $("planetScene");
+  const box = $("planets");
   if (!box) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const earth = box.querySelector(".earth");
-  const orbiters = [
-    { el: box.querySelector(".moon"), r: .30, tilt: .42, speed: .7,  scroll: 3.2, ph: 0 },
-    { el: box.querySelector(".mars"), r: .36, tilt: .50, speed: .35, scroll: 1.6, ph: 3.6 }
+  const P = [   // x, y: bir ekran scroll üçün yerdəyişmə (%), rs: san/dərəcə, sr: scroll/dərəcə, from: giriş başlanğıcı (%)
+    { e: box.querySelector(".mars"),  x: 0,   y: 8,    rs: 1.5, sr: 20,  from: [25, 12] },
+    { e: box.querySelector(".earth"), x: -8,  y: -45,  rs: -2,  sr: -30, from: [-40, 30] },
+    { e: box.querySelector(".moon"),  x: -40, y: -120, rs: 4,   sr: 50,  from: [-60, 80] }
   ];
-  const slant = -.3;                                      // orbit müstəvisinin əyilməsi
-  let W = box.clientWidth, smooth = 0, vis = true, running = false;
-  new ResizeObserver(() => { W = box.clientWidth; if (reduce) draw(0); }).observe(box);
+  const ease = t => 1 - Math.pow(1 - t, 3), t0 = performance.now();
+  let smooth = 0, vis = true, running = false;
 
-  function draw(t) {
-    smooth += (scrollY / innerHeight - smooth) * .08;     // scroll (ekran sayı), yumşaldılmış
-    const bob = Math.sin(t * .9) * W * .012;
-    earth.style.transform = `translate(-50%,-50%) translate3d(0,${bob}px,0) scale(${1 - Math.min(smooth, 1) * .1}) rotate(${t * 3 + smooth * 30}deg)`;
-    for (const o of orbiters) {
-      const a = o.ph + t * o.speed + smooth * o.scroll;
-      const x = Math.cos(a) * o.r * W, y = Math.sin(a) * o.r * o.tilt * W, d = Math.sin(a);
-      const X = x * Math.cos(slant) - y * Math.sin(slant), Y = x * Math.sin(slant) + y * Math.cos(slant);
-      o.el.style.transform = `translate(-50%,-50%) translate3d(${X}px,${Y}px,0) scale(${1 + d * .25}) rotate(${t * 8}deg)`;
-      o.el.style.opacity = .75 + .25 * (d + 1) / 2;
-      o.el.style.zIndex = d > 0 ? 3 : 1;                  // önə keçəndə Yerin qabağında
-    }
+  function draw(t, k) {
+    smooth += (scrollY / innerHeight - smooth) * .08;
+    const s = Math.min(smooth, 1.6);
+    P.forEach((p, i) => {
+      const bob = Math.sin(t * .7 + i * 2) * 1.2;
+      p.e.style.opacity = k;
+      p.e.style.transform = `translate3d(${p.x * s + p.from[0] * (1 - k)}%,${p.y * s + bob + p.from[1] * (1 - k)}%,0) rotate(${t * p.rs + s * p.sr}deg)`;
+    });
   }
-  function loop(now) { if (!vis) { running = false; return; } draw(now / 1000); requestAnimationFrame(loop); }
-  if (reduce) { draw(0); return; }
+  function loop(now) {
+    if (!vis) { running = false; return; }
+    draw(now / 1000, ease(Math.min(1, (now - t0) / 1600)));
+    requestAnimationFrame(loop);
+  }
+  if (reduce) { draw(0, 1); return; }
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(loop); } }).observe(box);
   running = true; requestAnimationFrame(loop);
 })();
