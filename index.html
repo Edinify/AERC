@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERC – Rover yarışı</title>
+<meta name="description" content="AERC rover yarışı: qeydiyyat, qaydalar, xəbərlər və əlaqə.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#482aff; --orange:#ff952b; --sky:#5ccdff; --green:#97c441;
+  --bg:#0a0821; --bg2:#12103a; --text:#eef0ff; --muted:#a6a9d6; --line:rgba(92,205,255,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:"Exo 2",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:6px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,header,footer{position:relative;z-index:1}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+/* nav */
+header{position:fixed;top:0;left:0;right:0;z-index:10;background:rgba(10,8,33,.78);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:1.35rem;letter-spacing:.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--blue),var(--sky),var(--green),var(--orange),var(--blue));animation:spin 6s linear infinite}
+nav ul{display:flex;gap:6px;list-style:none}
+nav a{display:block;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);transition:.2s}
+nav a:hover{color:#fff;background:rgba(72,42,255,.35)}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:10px;font-size:1.3rem;cursor:pointer}
+
+/* hero */
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5.4vw,4rem);line-height:1.12;font-weight:800;margin-bottom:18px}
+.hero p{color:var(--muted);font-size:1.12rem;max-width:34em;margin-bottom:28px}
+.date{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid var(--orange);border-radius:999px;color:var(--orange);font-weight:600;margin-bottom:22px}
+.date b{width:9px;height:9px;border-radius:50%;background:var(--orange);animation:pulse 1.6s infinite}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:34px}
+.btn{display:inline-block;padding:14px 26px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s;border:2px solid transparent}
+.btn.main{background:var(--blue);box-shadow:0 0 0 0 rgba(72,42,255,.6);animation:glow 2.4s infinite}
+.btn.main:hover{transform:translateY(-3px)}
+.btn.alt{border-color:var(--sky);color:var(--sky)}
+.btn.alt:hover{background:var(--sky);color:var(--bg);transform:translateY(-3px)}
+.count{display:flex;gap:12px}
+.count div{min-width:74px;padding:10px 8px;text-align:center;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.count strong{display:block;font-size:1.7rem;line-height:1.2;color:var(--green)}
+.count span{font-size:.8rem;color:var(--muted)}
+.count-msg{font-weight:600;color:var(--green)}
+
+/* rover scene */
+.scene{position:relative;aspect-ratio:1/1;max-width:460px;margin-left:auto;width:100%}
+.scene canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+
+/* sections */
+section{padding:84px 0}
+.alt-bg{background:linear-gradient(180deg,transparent,rgba(18,16,58,.85) 12%,rgba(18,16,58,.85) 88%,transparent)}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin-bottom:10px}
+h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,var(--blue),var(--sky),var(--green),var(--orange))}
+.lead{color:var(--muted);max-width:40em;margin:16px 0 32px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.about div{padding:22px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.about div:nth-child(1){border-top:4px solid var(--blue)}
+.about div:nth-child(2){border-top:4px solid var(--green)}
+.about div:nth-child(3){border-top:4px solid var(--orange)}
+.about h3{margin-bottom:6px}
+.about p{color:var(--muted)}
+
+.reg{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;padding:34px;border-radius:20px;background:linear-gradient(120deg,var(--blue),#2a1aa8 60%,#1b1478);position:relative;overflow:hidden}
+.reg::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(var(--sky),transparent 70%);opacity:.5;animation:pulse 4s infinite}
+.reg > *{position:relative;z-index:1}
+.reg p{max-width:32em;color:#dfe2ff}
+.reg .btn{background:var(--orange);color:#1b1100}
+.reg .btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(255,149,43,.4)}
+
+.docs{list-style:none;display:grid;gap:12px}
+.docs a{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);text-decoration:none;transition:.2s}
+.docs a:hover{border-color:var(--green);transform:translateX(6px)}
+.docs .ext{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--green);color:#10200a;font-weight:800;font-size:.85rem}
+.docs .ext.doc{background:var(--sky)}
+.docs .ext.other{background:var(--orange)}
+.docs strong{display:block}
+.docs small{color:var(--muted)}
+.docs .get{margin-left:auto;color:var(--green);font-weight:600;white-space:nowrap}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.news article{padding:22px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);border-left:5px solid var(--c,var(--sky));transition:transform .25s}
+.news article:hover{transform:translateY(-5px)}
+.news time{font-size:.85rem;color:var(--c,var(--sky));font-weight:600}
+.news h3{margin:6px 0 8px;font-size:1.15rem}
+.news p{color:var(--muted)}
+
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.contact a{display:flex;gap:16px;align-items:center;padding:20px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);text-decoration:none;transition:.2s}
+.contact a:hover{border-color:var(--c);transform:translateY(-4px)}
+.contact svg{flex:none;width:34px;height:34px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.contact small{display:block;color:var(--muted)}
+.contact strong{word-break:break-word}
+
+footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.92rem}
+
+/* planetlər */
+.pl{position:absolute;left:50%;top:50%;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);will-change:transform,opacity;box-shadow:0 0 60px var(--g)}
+.pl img{width:100%;height:100%;display:block;object-fit:cover}
+.pl::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 30%,transparent 38%,rgba(6,5,26,.55) 100%)}
+.pl.earth{width:48%;height:48%;z-index:2;--g:rgba(92,205,255,.4)}
+.pl.moon{width:16%;height:16%;--g:rgba(238,240,255,.25)}
+.pl.mars{width:24%;height:24%;--g:rgba(255,149,43,.4)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.35;transform:scale(1.25)}}
+@keyframes glow{70%{box-shadow:0 0 0 16px rgba(72,42,255,0)}}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr}
+  .scene{margin:0 auto;max-width:340px}
+  .about{grid-template-columns:1fr}
+  .burger{display:block}
+  nav ul{position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--bg);padding:10px 22px 18px;border-bottom:1px solid var(--line);display:none}
+  nav ul.open{display:flex}
+  .docs .get{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><i></i>AERC</a>
+    <button class="burger" aria-label="Menyunu aç" aria-expanded="false">☰</button>
+    <nav aria-label="Əsas menyu">
+      <ul id="menu">
+        <li><a href="#haqqinda">Yarış haqqında</a></li>
+        <li><a href="#qeydiyyat">Qeydiyyat</a></li>
+        <li><a href="#qaydalar">Qaydalar</a></li>
+        <li><a href="#xeberler">Xəbərlər</a></li>
+        <li><a href="#elaqe">Əlaqə</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <div class="date"><b></b><span id="dateLabel">12 noyabr</span></div>
+        <h1>AERC rover yarışı: robotunu qur, proqramlaşdır, çöldə sına</h1>
+        <p>Məktəblilər və tələbələr üçün robototexnika yarışı. Komandanı qeydiyyatdan keçir, qaydalarla tanış ol və rover səni sınaq meydançasında gözləsin.</p>
+        <div class="btns">
+          <a class="btn main" href="#qeydiyyat">Qeydiyyatdan keç</a>
+          <a class="btn alt" href="#qaydalar">Qaydalara bax</a>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+      <div class="scene" id="planetScene" role="img" aria-label="Yer, Ay və Mars planetləri bir-birinin ətrafında fırlanır. Səhifəni sürüşdürdükcə hərəkət sürətlənir.">
+        <div class="pl earth"><img src="images/earth-png-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
+        <div class="pl moon"><img src="images/moon-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
+        <div class="pl mars"><img src="images/mars-1-min.webp" alt="" width="1000" height="1000" decoding="async"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="haqqinda">
+    <div class="wrap">
+      <h2 class="reveal">Yarış haqqında</h2>
+      <p class="lead reveal">AERC komandaların rover robotlarını real tapşırıqlar üzərində sınadığı təhsil yarışıdır. Məqsəd mühəndislik, proqramlaşdırma və komanda işi bacarıqlarını bir yerdə inkişaf etdirməkdir.</p>
+      <div class="about">
+        <div class="reveal"><h3>Qur</h3><p>Komandanız rover robotunu layihələndirir və yığır.</p></div>
+        <div class="reveal"><h3>Proqramlaşdır</h3><p>Robotun hərəkətini və sensorlarını kodla idarə edirsiniz.</p></div>
+        <div class="reveal"><h3>Yarış</h3><p>Trasda tapşırıqları yerinə yetirib xal toplayırsınız.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="qeydiyyat" class="alt-bg">
+    <div class="wrap">
+      <h2 class="reveal">Qeydiyyat</h2>
+      <div class="reg reveal">
+        <p>Komandanın məlumatlarını Google Form-da doldur. Qeydiyyat bitdikdən sonra təsdiq məlumatı e-poçt ilə göndəriləcək.</p>
+        <a class="btn" id="formLink" href="#" target="_blank" rel="noopener">Formu doldur</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="qaydalar">
+    <div class="wrap">
+      <h2 class="reveal">Qaydalar və sənədlər</h2>
+      <p class="lead reveal">Yarışın qaydalarını, tapşırıqları və qiymətləndirmə cədvəlini buradan yüklə.</p>
+      <ul class="docs" id="docs"></ul>
+    </div>
+  </section>
+
+  <section id="xeberler" class="alt-bg">
+    <div class="wrap">
+      <h2 class="reveal">Xəbərlər</h2>
+      <p class="lead reveal">Rover və robototexnika dünyasından yeniliklər, yarışla bağlı elanlar.</p>
+      <div class="news" id="news"></div>
+    </div>
+  </section>
+
+  <section id="elaqe">
+    <div class="wrap">
+      <h2 class="reveal">Əlaqə</h2>
+      <p class="lead reveal">Sualın var? Bizə yaz və ya zəng et.</p>
+      <div class="contact">
+        <a class="reveal" id="cMail" href="#" style="--c:var(--sky)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span><small>E-poçt</small><strong id="cMailText"></strong></span>
+        </a>
+        <a class="reveal" id="cTel" href="#" style="--c:var(--green)">
+          <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+          <span><small>Telefon</small><strong id="cTelText"></strong></span>
+        </a>
+        <a class="reveal" id="cInsta" href="#" target="_blank" rel="noopener" style="--c:var(--orange)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          <span><small>Instagram</small><strong id="cInstaText"></strong></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© <span id="year"></span> AERC. Bütün hüquqlar qorunur.</div></footer>
+
+<script>
+/* ===== BURADA DƏYİŞDİR ===== */
+const CONFIG = {
+  eventDate: "2026-11-12T10:00:00",             // yarışın tarixi və saatı
+  eventLabel: "12 noyabr",
+  formUrl: "https://forms.gle/BURAYA-LINK",      // Google Form linki
+  email: "info@example.az",
+  phone: "+994 50 000 00 00",
+  instagram: "https://instagram.com/aerc_az",
+  instagramName: "@aerc_az"
+};
+
+/* Qaydalar faylları: faylları "files" qovluğuna qoy və burada adını yaz */
+const DOCS = [
+  { title: "Yarışın qaydaları", file: "files/qaydalar.pdf", note: "PDF" },
+  { title: "Tapşırıqlar və trasın təsviri", file: "files/tapshiriqlar.pdf", note: "PDF" },
+  { title: "Qiymətləndirmə cədvəli", file: "files/qiymetlendirme.xlsx", note: "Excel" }
+];
+
+/* Xəbərlər: yeni xəbəri massivin əvvəlinə əlavə et. color: blue | sky | green | orange */
+const NEWS = [
+  { date: "10 noyabr 2026", title: "Qeydiyyat davam edir", text: "Komandalar Google Form vasitəsilə qeydiyyatdan keçə bilər.", color: "orange" },
+  { date: "5 noyabr 2026", title: "Qaydalar yeniləndi", text: "Trasın ölçüləri və xal cədvəli sənədlər bölməsində yerləşdirilib.", color: "green" },
+  { date: "1 noyabr 2026", title: "Mars roverləri necə işləyir?", text: "Planet səthini kəşf edən roverlərin sensorları və hərəkət sistemi haqqında qısa icmal.", color: "sky" }
+];
+/* ============================ */
+
+const $ = id => document.getElementById(id);
+const COLORS = { blue:"#482aff", sky:"#5ccdff", green:"#97c441", orange:"#ff952b" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* kontaktlar */
+$("dateLabel").textContent = CONFIG.eventLabel + " – yarış günü";
+$("formLink").href = CONFIG.formUrl;
+$("cMail").href = "mailto:" + CONFIG.email;      $("cMailText").textContent = CONFIG.email;
+$("cTel").href = "tel:" + CONFIG.phone.replace(/\s/g,""); $("cTelText").textContent = CONFIG.phone;
+$("cInsta").href = CONFIG.instagram;             $("cInstaText").textContent = CONFIG.instagramName;
+$("year").textContent = new Date().getFullYear();
+
+/* sənədlər */
+const docsEl = $("docs");
+if (!DOCS.length) {
+  docsEl.innerHTML = '<li class="empty">Sənədlər tezliklə burada yerləşdiriləcək.</li>';
+} else {
+  docsEl.innerHTML = DOCS.map(d => {
+    const ext = (d.file.split(".").pop() || "").toLowerCase();
+    const cls = ext === "pdf" ? "" : (/docx?/.test(ext) ? "doc" : "other");
+    return `<li class="reveal"><a href="${esc(d.file)}" download>
+      <span class="ext ${cls}">${esc(ext.toUpperCase().slice(0,4))}</span>
+      <span><strong>${esc(d.title)}</strong><small>${esc(d.note || "")}</small></span>
+      <span class="get">Yüklə</span></a></li>`;
+  }).join("");
+}
+
+/* xəbərlər */
+$("news").innerHTML = NEWS.map(n => `<article class="reveal" style="--c:${COLORS[n.color] || COLORS.sky}">
+  <time>${esc(n.date)}</time><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></article>`).join("");
+
+/* geri sayım */
+const countEl = $("count");
+function tick() {
+  const diff = new Date(CONFIG.eventDate) - new Date();
+  if (diff <= 0) { countEl.innerHTML = '<span class="count-msg">Yarış günüdür! Uğurlar bütün komandalara.</span>'; return; }
+  const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5),
+        m = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
+  countEl.innerHTML = [[d,"gün"],[h,"saat"],[m,"dəq"],[s,"san"]]
+    .map(([v,l]) => `<div><strong>${String(v).padStart(2,"0")}</strong><span>${l}</span></div>`).join("");
+}
+tick(); setInterval(tick, 1000);
+
+/* menyu */
+const burger = document.querySelector(".burger"), menu = $("menu");
+burger.addEventListener("click", () => {
+  const open = menu.classList.toggle("open");
+  burger.setAttribute("aria-expanded", open);
+});
+menu.addEventListener("click", e => { if (e.target.tagName === "A") { menu.classList.remove("open"); burger.setAttribute("aria-expanded", false); } });
+
+/* görünmə animasiyası */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* Yer, Ay və Mars: birgə fırlanma, scroll ilə sürətlənir */
+(function () {
+  const box = $("planetScene");
+  if (!box) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const earth = box.querySelector(".earth");
+  const orbiters = [
+    { el: box.querySelector(".moon"), r: .30, tilt: .42, speed: .7,  scroll: 3.2, ph: 0 },
+    { el: box.querySelector(".mars"), r: .36, tilt: .50, speed: .35, scroll: 1.6, ph: 3.6 }
+  ];
+  const slant = -.3;                                      // orbit müstəvisinin əyilməsi
+  let W = box.clientWidth, smooth = 0, vis = true, running = false;
+  new ResizeObserver(() => { W = box.clientWidth; if (reduce) draw(0); }).observe(box);
+
+  function draw(t) {
+    smooth += (scrollY / innerHeight - smooth) * .08;     // scroll (ekran sayı), yumşaldılmış
+    const bob = Math.sin(t * .9) * W * .012;
+    earth.style.transform = `translate(-50%,-50%) translate3d(0,${bob}px,0) scale(${1 - Math.min(smooth, 1) * .1}) rotate(${t * 3 + smooth * 30}deg)`;
+    for (const o of orbiters) {
+      const a = o.ph + t * o.speed + smooth * o.scroll;
+      const x = Math.cos(a) * o.r * W, y = Math.sin(a) * o.r * o.tilt * W, d = Math.sin(a);
+      const X = x * Math.cos(slant) - y * Math.sin(slant), Y = x * Math.sin(slant) + y * Math.cos(slant);
+      o.el.style.transform = `translate(-50%,-50%) translate3d(${X}px,${Y}px,0) scale(${1 + d * .25}) rotate(${t * 8}deg)`;
+      o.el.style.opacity = .75 + .25 * (d + 1) / 2;
+      o.el.style.zIndex = d > 0 ? 3 : 1;                  // önə keçəndə Yerin qabağında
+    }
+  }
+  function loop(now) { if (!vis) { running = false; return; } draw(now / 1000); requestAnimationFrame(loop); }
+  if (reduce) { draw(0); return; }
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(loop); } }).observe(box);
+  running = true; requestAnimationFrame(loop);
+})();
+
+/* arxa fon: hərəkət edən nöqtələr */
+(function () {
+  const cv = $("bg"), ctx = cv.getContext("2d");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = Object.values(COLORS); let W, H, pts = [];
+  function size() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    pts = Array.from({ length: Math.min(70, Math.floor(W * H / 20000)) }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
+      c: cols[Math.floor(Math.random() * cols.length)]
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.hypot(dx, dy);
+        if (d < 130) { ctx.strokeStyle = `rgba(92,205,255,${(1 - d / 130) * .28})`; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); }
+      }
+      ctx.fillStyle = pts[i].c; ctx.globalAlpha = .8;
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener("resize", size); size(); draw();
+})();
+</script>
+</body>
+</html>
