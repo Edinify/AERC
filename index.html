@@ -163,8 +163,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:v
     <div class="wrap">
       <div>
         <div class="date"><b></b><span id="dateLabel">12 noyabr</span></div>
-        <h1>AERC rover yarışı: robotunu qur, proqramlaşdır, çöldə sına</h1>
-        <p>Məktəblilər və tələbələr üçün robototexnika yarışı. Komandanı qeydiyyatdan keçir, qaydalarla tanış ol və rover səni sınaq meydançasında gözləsin.</p>
+        <h1>Kiçik mühəndislər, böyük missiya: AERC Rover Yarışı</h1>
+        <p>Məktəblilər üçün robototexnika yarışı: Junior (8-12 yaş) və Senior (13-17 yaş). Öz roverini qur, proqramla və real sınaq meydançasında gücünü göstər.</p>
         <div class="btns">
           <a class="btn main" href="#qeydiyyat">Qeydiyyatdan keç</a>
           <a class="btn alt" href="#qaydalar">Qaydalara bax</a>
@@ -195,7 +195,7 @@ footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:v
     <div class="wrap">
       <h2 class="reveal">Qeydiyyat</h2>
       <div class="reg reveal">
-        <p>Komandanın məlumatlarını Google Form-da doldur. Qeydiyyat bitdikdən sonra təsdiq məlumatı e-poçt ilə göndəriləcək.</p>
+        <p>Komandanın məlumatlarını Google Form-da doldurun. Qeydiyyatda e-poçta məlumat göndərilməyəcək; qeydiyyatdan keçmək üçün bu formu doldura bilərsiniz.</p>
         <a class="btn" id="formLink" href="#" target="_blank" rel="noopener">Formu doldur</a>
       </div>
     </div>
@@ -203,8 +203,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:v
 
   <section id="qaydalar">
     <div class="wrap">
-      <h2 class="reveal">Qaydalar və sənədlər</h2>
-      <p class="lead reveal">Yarışın qaydalarını, tapşırıqları və qiymətləndirmə cədvəlini buradan yüklə.</p>
+      <h2 class="reveal">Qaydalar</h2>
+      <p class="lead reveal">Yarışın qaydaları ilə tanış olun.</p>
       <ul class="docs" id="docs"></ul>
     </div>
   </section>
@@ -244,27 +244,23 @@ footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:v
 <script>
 /* ===== BURADA DƏYİŞDİR ===== */
 const CONFIG = {
-  eventDate: "2026-11-12T10:00:00",             // yarışın tarixi və saatı
-  eventLabel: "12 noyabr",
+  eventDate: "2027-03-01T00:00:00",             // qeydiyyatın son tarixi
+  eventLabel: "1 mart 2027",
   formUrl: "https://forms.gle/BURAYA-LINK",      // Google Form linki
-  email: "info@example.az",
+  email: "aerc.official.az@gmail.com",
   phone: "+994 50 000 00 00",
-  instagram: "https://instagram.com/aerc_az",
-  instagramName: "@aerc_az"
+  instagram: "https://www.instagram.com/aerc.az/",
+  instagramName: "@aerc.az"
 };
 
 /* Qaydalar faylları: faylları "files" qovluğuna qoy və burada adını yaz */
 const DOCS = [
-  { title: "Yarışın qaydaları", file: "files/qaydalar.pdf", note: "PDF" },
-  { title: "Tapşırıqlar və trasın təsviri", file: "files/tapshiriqlar.pdf", note: "PDF" },
-  { title: "Qiymətləndirmə cədvəli", file: "files/qiymetlendirme.xlsx", note: "Excel" }
+  { title: "Yarışın qaydaları", file: "files/qaydalar.pdf", note: "PDF" }
 ];
 
 /* Xəbərlər: yeni xəbəri massivin əvvəlinə əlavə et. color: blue | sky | green | orange */
 const NEWS = [
-  { date: "10 noyabr 2026", title: "Qeydiyyat davam edir", text: "Komandalar Google Form vasitəsilə qeydiyyatdan keçə bilər.", color: "orange" },
-  { date: "5 noyabr 2026", title: "Qaydalar yeniləndi", text: "Trasın ölçüləri və xal cədvəli sənədlər bölməsində yerləşdirilib.", color: "green" },
-  { date: "1 noyabr 2026", title: "Mars roverləri necə işləyir?", text: "Planet səthini kəşf edən roverlərin sensorları və hərəkət sistemi haqqında qısa icmal.", color: "sky" }
+  { date: "15 sentyabr 2024", title: "NASA Perseverance yeni nümunə topladı", text: "Perseverance Jezero kraterində qayalardan nümunələr toplayaraq gələcək geri gətirmə missiyası üçün saxlayır.", color: "sky" }
 ];
 /* ============================ */
 
@@ -273,7 +269,7 @@ const COLORS = { blue:"#482aff", sky:"#5ccdff", green:"#97c441", orange:"#ff952b
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* kontaktlar */
-$("dateLabel").textContent = CONFIG.eventLabel + " – yarış günü";
+$("dateLabel").textContent = CONFIG.eventLabel + " – qeydiyyatın son tarixi";
 $("formLink").href = CONFIG.formUrl;
 $("cMail").href = "mailto:" + CONFIG.email;      $("cMailText").textContent = CONFIG.email;
 $("cTel").href = "tel:" + CONFIG.phone.replace(/\s/g,""); $("cTelText").textContent = CONFIG.phone;
@@ -303,7 +299,7 @@ $("news").innerHTML = NEWS.map(n => `<article class="reveal" style="--c:${COLORS
 const countEl = $("count");
 function tick() {
   const diff = new Date(CONFIG.eventDate) - new Date();
-  if (diff <= 0) { countEl.innerHTML = '<span class="count-msg">Yarış günüdür! Uğurlar bütün komandalara.</span>'; return; }
+  if (diff <= 0) { countEl.innerHTML = '<span class="count-msg">Qeydiyyatın son tarixi 1 mart 2027</span>'; return; }
   const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5),
         m = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
   countEl.innerHTML = [[d,"gün"],[h,"saat"],[m,"dəq"],[s,"san"]]
