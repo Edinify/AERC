@@ -244,8 +244,8 @@ footer{padding:30px 0;border-top:1px solid var(--line);text-align:center;color:v
 <script>
 /* ===== BURADA DƏYİŞDİR ===== */
 const CONFIG = {
-  eventDate: "2027-03-12T00:00:00",             // qeydiyyatın son tarixi
-  eventLabel: "12 mart 2027",
+  eventDate: "2027-04-12T00:00:00",             // yarış tarixi
+  eventLabel: "12 aprel 2027",
   formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdEsOHt0FigIO8rY9V6l0kzNiheZEOUajXBXTHbl1ComzUPJA/viewform?usp=dialog",      // Google Form linki
   email: "aerc.official.az@gmail.com",
   phone: "+994 50 000 00 00",
@@ -269,7 +269,7 @@ const COLORS = { blue:"#482aff", sky:"#5ccdff", green:"#97c441", orange:"#ff952b
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* kontaktlar */
-$("dateLabel").textContent = CONFIG.eventLabel + " – qeydiyyatın son tarixi";
+$("dateLabel").textContent = CONFIG.eventLabel + " – yarış tarixi";
 $("formLink").href = CONFIG.formUrl;
 $("cMail").href = "mailto:" + CONFIG.email;      $("cMailText").textContent = CONFIG.email;
 $("cTel").href = "tel:" + CONFIG.phone.replace(/\s/g,""); $("cTelText").textContent = CONFIG.phone;
@@ -299,7 +299,7 @@ $("news").innerHTML = NEWS.map(n => `<article class="reveal" style="--c:${COLORS
 const countEl = $("count");
 function tick() {
   const diff = new Date(CONFIG.eventDate) - new Date();
-  if (diff <= 0) { countEl.innerHTML = '<span class="count-msg">Qeydiyyatın son tarixi 1 mart 2027</span>'; return; }
+  if (diff <= 0) { countEl.innerHTML = '<span class="count-msg">Yarış başladı!</span>'; return; }
   const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5),
         m = Math.floor(diff % 36e5 / 6e4), s = Math.floor(diff % 6e4 / 1e3);
   countEl.innerHTML = [[d,"gün"],[h,"saat"],[m,"dəq"],[s,"san"]]
